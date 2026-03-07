@@ -27,24 +27,28 @@ async function main() {
     const outputDir = outputOverride || path.join(inputPath, 'output');
     await fse.ensureDir(outputDir);
 
-    // Launch browser once for batch, restart every 50 emails to prevent accumulation
+    // Launch browser once for batch, restart every 25 emails to prevent accumulation
     console.log('Launching browser...');
     let browser = await chromium.launch({
       headless: true,
-      executablePath: chromium.executablePath()
+      executablePath: chromium.executablePath(),
+      args: ['--disable-dev-shm-usage', '--no-sandbox']
     });
 
     try {
       for (let i = 0; i < emlFiles.length; i++) {
         const emlFile = emlFiles[i];
         
-        // Restart browser every 50 emails to prevent memory accumulation
-        if (i > 0 && i % 50 === 0) {
+        // Restart browser every 25 emails to prevent memory accumulation
+        if (i > 0 && i % 25 === 0) {
           console.log('Restarting browser to free memory...');
           await browser.close();
+          // Force garbage collection hint
+          if (global.gc) global.gc();
           browser = await chromium.launch({
             headless: true,
-            executablePath: chromium.executablePath()
+            executablePath: chromium.executablePath(),
+            args: ['--disable-dev-shm-usage', '--no-sandbox']
           });
         }
         
@@ -65,7 +69,8 @@ async function main() {
     const outputPath = resolveOutputPath(inputPath, mail, outputOverride);
     const browser = await chromium.launch({
       headless: true,
-      executablePath: chromium.executablePath()
+      executablePath: chromium.executablePath(),
+      args: ['--disable-dev-shm-usage', '--no-sandbox']
     });
     try {
       await convertSingle(inputPath, outputPath, browser);
@@ -97,8 +102,9 @@ async function convertSingle(emlPath, outputPathOrDir, browser) {
 }
 
 async function renderHtmlToPdf(html, browser) {
-  // Reuse browser instance, create new page for each conversion
-  const page = await browser.newPage();
+  // Create new context for each conversion to prevent memory accumulation
+  const context = await browser.newContext();
+  const page = await context.newPage();
   try {
     await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: 60000 });
     const pdf = await page.pdf({
@@ -110,7 +116,8 @@ async function renderHtmlToPdf(html, browser) {
     });
     return pdf;
   } finally {
-    await page.close(); // Always close page to free memory
+    await page.close(); // Close page first
+    await context.close(); // Then close context to free all resources
   }
 }
 

@@ -19,6 +19,7 @@ Convert EML email files to PDF with pixel-perfect rendering using headless Chrom
 
 - Node.js 18 or higher
 - npm
+- Chromium browser (see installation below)
 
 ## 🚀 Installation
 
@@ -43,7 +44,15 @@ npm install
 npm link  # Makes 'eml-to-pdf' command available globally
 ```
 
-After installation, Playwright will automatically download a compatible Chromium browser.
+### Install Playwright browser
+
+After installing the npm package, you must separately install the Chromium browser:
+
+```bash
+npx playwright install chromium
+```
+
+This is required because `npm install` only installs the Playwright JavaScript library, not the browser binaries.
 
 ## 📖 Usage
 
