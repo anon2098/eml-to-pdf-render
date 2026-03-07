@@ -34,12 +34,18 @@ export function buildHtml(mail) {
   html = html.replace(/div\.WordSection\d+\s*\{[^}]*\}/gi, '');
   html = html.replace(/<div\s+class=["']?WordSection\d+["']?/gi, '<div');
 
-  // Basic header info (From, To, Subject, Date)
+  // Basic header info (From, To, CC, Subject, Date)
+  let ccHtml = '';
+  if (mail.cc && mail.cc.text) {
+    ccHtml = `<div><strong>CC:</strong> ${escapeHtml(mail.cc.text)}</div>`;
+  }
+  
   const headerHtml = `
     <div class="email-header">
       <div class="hdr-meta">
         <div><strong>From:</strong> ${escapeHtml(mail.from?.text || 'Unknown')}</div>
         <div><strong>To:</strong> ${escapeHtml(mail.to?.text || 'Unknown')}</div>
+        ${ccHtml}
         ${mail.subject ? `<div><strong>Subject:</strong> ${escapeHtml(mail.subject)}</div>` : ''}
         ${mail.date ? `<div><strong>Date:</strong> ${escapeHtml(formatDisplayDate(mail.date))}</div>` : ''}
       </div>

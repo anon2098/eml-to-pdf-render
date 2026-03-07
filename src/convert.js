@@ -162,8 +162,17 @@ function resolveOutputPath(emlPath, mail, outputOverrideOrDir) {
 function defaultOutputPath(emlPath, mail, outputDir) {
   const dir = outputDir || path.join(path.dirname(emlPath), 'output');
   const ts = formatBrisbaneStamp(mail.date);
-  const { sender, receiver } = extractParties(mail);
-  return path.join(dir, `${ts}_${sender}_to_${receiver}.pdf`);
+  const { sender, receiver, cc } = extractParties(mail);
+  
+  // Create filename with CC recipients if they exist
+  let filename = `${ts}_${sender}_to_${receiver}`;
+  if (cc && cc.length > 0) {
+    // Limit CC names in filename to avoid overly long filenames
+    const ccPart = cc.slice(0, 3).join('_'); // Only use first 3 CC recipients
+    filename += `_cc_${ccPart}`;
+  }
+  
+  return path.join(dir, `${filename}.pdf`);
 }
 
 function formatBrisbaneStamp(dateVal) {
@@ -192,11 +201,20 @@ function formatBrisbaneStamp(dateVal) {
 function extractParties(mail) {
   const sender = mail?.from?.value?.[0];
   const receiver = mail?.to?.value?.[0];
+  const ccRecipients = mail?.cc?.value || [];
+  
   const senderName = sender?.name || (sender?.address ? sender.address.split('@')[0] : 'unknown_sender');
   const receiverName = receiver?.name || (receiver?.address ? receiver.address.split('@')[0] : 'unknown_receiver');
+  
+  // Extract CC names/addresses
+  const ccNames = ccRecipients.map(cc => 
+    cc?.name || (cc?.address ? cc.address.split('@')[0] : 'unknown')
+  ).map(name => sanitize(name));
+  
   return {
     sender: sanitize(senderName),
-    receiver: sanitize(receiverName)
+    receiver: sanitize(receiverName),
+    cc: ccNames
   };
 }
 
