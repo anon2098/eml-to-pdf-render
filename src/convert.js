@@ -32,7 +32,19 @@ async function main() {
     let browser = await chromium.launch({
       headless: true,
       executablePath: chromium.executablePath(),
-      args: ['--disable-dev-shm-usage', '--no-sandbox']
+      args: [
+        '--disable-dev-shm-usage',
+        '--no-sandbox',
+        '--disable-gpu',
+        '--disable-software-rasterizer',
+        '--disable-extensions',
+        '--disable-background-networking',
+        '--disable-sync',
+        '--disable-translate',
+        '--metrics-recording-only',
+        '--mute-audio',
+        '--no-first-run'
+      ]
     });
 
     try {
@@ -48,7 +60,19 @@ async function main() {
           browser = await chromium.launch({
             headless: true,
             executablePath: chromium.executablePath(),
-            args: ['--disable-dev-shm-usage', '--no-sandbox']
+            args: [
+              '--disable-dev-shm-usage',
+              '--no-sandbox',
+              '--disable-gpu',
+              '--disable-software-rasterizer',
+              '--disable-extensions',
+              '--disable-background-networking',
+              '--disable-sync',
+              '--disable-translate',
+              '--metrics-recording-only',
+              '--mute-audio',
+              '--no-first-run'
+            ]
           });
         }
         
@@ -70,7 +94,19 @@ async function main() {
     const browser = await chromium.launch({
       headless: true,
       executablePath: chromium.executablePath(),
-      args: ['--disable-dev-shm-usage', '--no-sandbox']
+      args: [
+        '--disable-dev-shm-usage',
+        '--no-sandbox',
+        '--disable-gpu',
+        '--disable-software-rasterizer',
+        '--disable-extensions',
+        '--disable-background-networking',
+        '--disable-sync',
+        '--disable-translate',
+        '--metrics-recording-only',
+        '--mute-audio',
+        '--no-first-run'
+      ]
     });
     try {
       await convertSingle(inputPath, outputPath, browser);
@@ -106,7 +142,8 @@ async function renderHtmlToPdf(html, browser) {
   const context = await browser.newContext();
   const page = await context.newPage();
   try {
-    await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    // Use 'commit' for fastest load - data URLs mean no external resources to wait for
+    await page.setContent(html, { waitUntil: 'commit', timeout: 30000 });
     const pdf = await page.pdf({
       format: 'A4',
       printBackground: true,
